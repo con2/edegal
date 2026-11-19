@@ -160,8 +160,8 @@ export async function loadPhotographerPageBySlug(
     .map((c) => c.album)
     .sort(
       (a, b) =>
-        a.ordering - b.ordering ||
-        compareEventDateDesc(a.eventDate, b.eventDate),
+        compareEventDateDesc(a.eventDate, b.eventDate) ||
+        a.ordering - b.ordering,
     );
   const prefixes = new Set<string>();
   for (const album of albums)
