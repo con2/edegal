@@ -44,8 +44,17 @@ touching the contract, migrations or queries. Key points:
 - Reads may come from a replica. `src/prisma/reader.ts` has `primary` and `replica` (`{ db, pool }`; the same object when `DATABASE_URL_REPLICA` is unset), and `readerFor(viewer)` in `src/gallery/reader.ts` picks `replica` for anonymous viewers and `primary` for signed-in ones, who are the only writers. Gallery loaders take a trailing `reader = primary`; page and route handlers pass `readerFor(viewer)`. Writes always use `db`/`pool`.
 - Migrations are TypeScript packages under `migrations/app/`; `ops.json` is compiled by running the
   migration file, never edited by hand.
-- Production applies migrations with `src/bin/migrate.mjs` (ORM command family only) so the
-  migrator image stays small; local development uses the `prisma` CLI.
+- Production applies migrations with `src/bin/deploy-migrate.sh`, which runs `src/bin/migrate.mjs`
+  (ORM command family only) so the migrator image stays small; local development uses the
+  `prisma` CLI. The migrator image has no `prisma` package, which is why `@prisma/cli-engine`
+  stays in `package.json` and `prisma.config.ts` imports `definePrismaConfig` from it rather than
+  from `prisma/config`.
+- Prisma packages are pinned exactly and move together: `@prisma/orm-postgres` and the platform
+  packages it names as peers (`@prisma/orm-framework`, `-family-sql`, `-target-postgres`,
+  `-toolchain`) share a version, the `prisma` CLI is the release whose own dependency on
+  `@prisma/orm-toolchain` names that version (`npm view prisma@<ver> dependencies`), and
+  `@prisma/cli-engine` is what that toolchain lists as a peer. A package added to that set also
+  goes in the `keep` list of the migrator stage in the `Dockerfile`.
 - **Never run `prisma db update` or `prisma db init` against a database that holds legacy tables.**
   `db update` reconciles the whole database to the contract and plans `DROP TABLE` for every table it
   does not know about, i.e. all `edegal_*` and Django tables. Use `migration plan` + `db migrate` only.

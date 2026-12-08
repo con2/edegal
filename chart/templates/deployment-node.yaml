@@ -33,7 +33,7 @@ spec:
       initContainers:
         - name: migrate
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}-migrate"
-          command: ["sh", "-c", "node src/bin/migrate.mjs migration check && node src/bin/migrate.mjs db migrate"]
+          command: ["sh", "src/bin/deploy-migrate.sh"]
           envFrom:
             - configMapRef:
                 name: v4

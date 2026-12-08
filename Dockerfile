@@ -25,16 +25,16 @@ ENV PRISMA_DISABLE_TELEMETRY=1
 COPY package.json ./
 RUN node -e ' \
   const p = require("./package.json"); \
-  const keep = ["@prisma/cli-engine", "@prisma/orm-toolchain", "@prisma/orm-postgres", "dotenv"]; \
+  const keep = ["@prisma/cli-engine", "@prisma/orm-family-sql", "@prisma/orm-framework", "@prisma/orm-postgres", "@prisma/orm-target-postgres", "@prisma/orm-toolchain", "dotenv", "pg", "temporal-polyfill"]; \
   const all = { ...p.dependencies, ...p.devDependencies }; \
   const dependencies = Object.fromEntries(keep.map((k) => [k, all[k]])); \
   require("fs").writeFileSync("package.json", JSON.stringify({ name: "v4-migrator", private: true, type: "module", dependencies })); \
   ' && npm install --no-audit --no-fund --ignore-scripts && npm cache clean --force
 COPY prisma.config.ts ./
 COPY src/prisma src/prisma
-COPY src/bin/migrate.mjs src/bin/migrate.mjs
+COPY src/bin/migrate.mjs src/bin/deploy-migrate.sh src/bin/
 COPY migrations migrations
-CMD ["node", "src/bin/migrate.mjs", "db", "migrate"]
+CMD ["sh", "src/bin/deploy-migrate.sh"]
 
 # Background media worker: production dependencies only, run through tsx (a runtime dependency).
 FROM node:26-slim AS worker

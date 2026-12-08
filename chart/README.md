@@ -44,28 +44,47 @@ unambiguous regardless of that future change.
 
 **Never run `prisma db update` or `db init` against these databases.** They share the schema
 with the legacy Django tables, and `db update` plans `DROP TABLE` for every table the contract
-does not know about. The migration init container only ever runs `migration check` and
-`db migrate`.
+does not know about. The migration init container runs `src/bin/deploy-migrate.sh`:
+`migration check`, then `db migrate`.
 
-### Re-signing after a Prisma release that restamps the contract
+Prisma keeps its own records in the schema `prisma`: `signatures` (which contract the database
+was last brought to), `ledger` and `contract`. `db migrate` decides what to apply from the
+signature alone.
 
-Some Prisma 8 release candidates change how a contract is stored without changing the schema it
-describes. Every storage hash then changes: the snapshot directories are renamed, but the
-database marker still names the old hash, so `db migrate` has nowhere to start from. Sign each
-database at the last migration it has applied before the first build on the new release rolls
-out; `db sign` verifies the live schema against that contract first, so it fails rather than
-mislabels a mismatching database. The deploy then applies the remaining migrations.
+### The move from Prisma 8 rc.25 to rc.28
 
-```sh
-kubectl -n conikuvat-v4 run v4-sign --rm -it --restart=Never \
-  --image=ghcr.io/con2/edegal-v4:<short sha>-migrate \
-  --overrides='{"spec":{"containers":[{"name":"sign","image":"ghcr.io/con2/edegal-v4:<short sha>-migrate","command":["node","src/bin/migrate.mjs","db","sign","20260926T1911_media_backend"],"envFrom":[{"secretRef":{"name":"v4"}}]}]}}'
-```
+Prisma 8.0.0-rc.26 changed how every contract hash is computed and moved Prisma's records from
+the schema `prisma_contract` to `prisma`. A database that rc.25 or earlier signed therefore names
+a hash that is no longer in the migration graph. `deploy-migrate.sh` handles it: when
+`db verify --signature-only` reports the situation `releaseCandidateSchema`, it runs
+`db sign --no-advance-ref` before `db migrate`. `db sign` moves the records, checks the live
+schema against the contract and only then writes the signature, so it fails rather than mislabels
+a database that does not match. The first rollout on rc.28 moved the head from `2ca9fe8f…` to
+`41478116…`.
 
-Repeat in `larppikuvat-v4`. The `<short sha>` must be the new build, since only its image carries
-the renamed graph. The rc.9 to rc.23 upgrade moved the marker of `20260926T1911_media_backend`
-from `ada10a72…` to `bc061246…`; the empty `20261113T2048_prisma_8_rc_23_contract` migration then
-moves it to `2ca9fe8f…`.
+- **Roll forward only.** A build from before the upgrade does not see the records in `prisma`:
+  its init container would create an empty `prisma_contract` and apply every migration again from
+  the first. Never `helm rollback` to, or redeploy, a commit older than the upgrade.
+- If a rollout stops after the records moved but before the signature was written, the next
+  `db migrate` fails with `MIGRATION.SIGNATURE_NOT_IN_GRAPH` and the guard no longer fires. Sign
+  by hand, then roll out again:
+
+  ```sh
+  kubectl -n conikuvat-v4 run v4-sign --rm -it --restart=Never \
+    --image=ghcr.io/con2/edegal-v4:<short sha>-migrate \
+    --overrides='{"spec":{"containers":[{"name":"sign","image":"ghcr.io/con2/edegal-v4:<short sha>-migrate","command":["node","src/bin/migrate.mjs","db","sign","--no-advance-ref"],"envFrom":[{"secretRef":{"name":"v4"}}]}]}}'
+  ```
+
+  The same in `larppikuvat-v4`. Without an argument `db sign` signs the current contract, which
+  is right only when no migration is pending on the database. Otherwise name the directory of the
+  last migration it has applied (`db sign --no-advance-ref <migration directory>`), and the
+  rollout applies the rest.
+
+- Once both deployments have rolled out on rc.28, remove the guard from `deploy-migrate.sh`: left
+  in place it does nothing, but it is one more thing to read.
+
+Prisma states that the hash rules do not change again within Prisma 8, so later upgrades should
+not need any of this.
 
 ## Mail
 

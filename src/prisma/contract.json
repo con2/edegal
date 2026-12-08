@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
     "v4_album": {
       "model": "Album",
@@ -1957,6 +1957,26 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "v4_album_owner_id_idx_ade9f347"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "owner_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "v4_album"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "v4_user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "v4_album_parent_id_idx_ab33b399"
                   },
                   "onDelete": "restrict",
@@ -1973,6 +1993,26 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "v4_album"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "v4_album_series_id_idx_57e32972"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "series_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "v4_album"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "v4_series"
                   }
                 },
                 {
@@ -1997,26 +2037,6 @@
                 },
                 {
                   "index": {
-                    "name": "v4_album_owner_id_idx_ade9f347"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "owner_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "v4_album"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "v4_user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "v4_album_thumbnail_photo_id_idx_a792ea2c"
                   },
                   "onDelete": "setNull",
@@ -2033,26 +2053,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "v4_photo"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "v4_album_series_id_idx_57e32972"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "series_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "v4_album"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "v4_series"
                   }
                 }
               ],
@@ -2116,13 +2116,13 @@
               "uniques": [
                 {
                   "columns": [
-                    "path"
+                    "parent_id",
+                    "slug"
                   ]
                 },
                 {
                   "columns": [
-                    "parent_id",
-                    "slug"
+                    "path"
                   ]
                 }
               ]
@@ -2363,14 +2363,14 @@
               "uniques": [
                 {
                   "columns": [
-                    "storage_key"
+                    "photo_id",
+                    "role",
+                    "format"
                   ]
                 },
                 {
                   "columns": [
-                    "photo_id",
-                    "role",
-                    "format"
+                    "storage_key"
                   ]
                 }
               ]
@@ -2666,13 +2666,13 @@
               "uniques": [
                 {
                   "columns": [
-                    "path"
+                    "album_id",
+                    "slug"
                   ]
                 },
                 {
                   "columns": [
-                    "album_id",
-                    "slug"
+                    "path"
                   ]
                 }
               ]
@@ -2763,14 +2763,12 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "unique": [
-                      "user_id"
-                    ]
+                    "name": "v4_photographer_cover_photo_id_idx_caa9ddb0"
                   },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "user_id"
+                      "cover_photo_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "v4_photographer"
@@ -2780,7 +2778,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "v4_user"
+                    "tableName": "v4_photo"
                   }
                 },
                 {
@@ -2805,12 +2803,14 @@
                 },
                 {
                   "index": {
-                    "name": "v4_photographer_cover_photo_id_idx_caa9ddb0"
+                    "unique": [
+                      "user_id"
+                    ]
                   },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "cover_photo_id"
+                      "user_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "v4_photographer"
@@ -2820,7 +2820,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "v4_photo"
+                    "tableName": "v4_user"
                   }
                 }
               ],
@@ -3063,12 +3063,12 @@
               "uniques": [
                 {
                   "columns": [
-                    "slug"
+                    "path"
                   ]
                 },
                 {
                   "columns": [
-                    "path"
+                    "slug"
                   ]
                 }
               ]
@@ -3274,10 +3274,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2ca9fe8f536a2ec2867ce2b8f994e9681dd38d7d9a9f3d7556743400b5bf4f4f"
+    "storageHash": "41478116a207c939fe1dd329505045ed228b3471f6d6c4b02dbc47f8e315de18"
   },
   "execution": {
-    "executionHash": "efd9041100df4bf4ca3bafafbc5dcc25e57a29c9cb48ef2874f22d29b8d32a81",
+    "executionHash": "f405d8e10b7628b96a90efc91d728404da63b3b91e84e3d9555bab25c94eb61e",
     "mutations": {
       "defaults": [
         {
@@ -3457,37 +3457,28 @@
       ]
     }
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "jsonAggWithoutTruncation": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "outerReferencesInDerivedTables": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {
