@@ -127,7 +127,7 @@ export async function migrateMediaToS3(options: MigrateOptions): Promise<Migrate
   const touchedAlbums = new Set<string>();
 
   const repoint = async (row: MediaRow, targetKey: string, extra: { width?: number; height?: number; byteSize: number }) => {
-    await db.orm.public.Media.where({ id: row.id }).update({ backend: "s3", storageKey: targetKey, ...extra });
+    await db.orm.public.Media.where({ id: row.id }).updateFirst({ backend: "s3", storageKey: targetKey, ...extra });
   };
 
   const migrateOriginal = async (photo: PendingPhoto, original: MediaRow): Promise<boolean> => {
@@ -198,7 +198,7 @@ export async function migrateMediaToS3(options: MigrateOptions): Promise<Migrate
           photo.media.filter((m) => m.role !== "original"),
         );
     if (!done) return;
-    if (apply) await db.orm.public.Photo.where({ id: photo.id }).update({ mediaKeyBase: photo.path });
+    if (apply) await db.orm.public.Photo.where({ id: photo.id }).updateFirst({ mediaKeyBase: photo.path });
     touchedAlbums.add(photo.album_id);
   };
 

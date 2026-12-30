@@ -102,11 +102,13 @@ describe("album helpers", () => {
     // /event/day has no redirect of its own, so pointing at it is fine...
     expect(await wouldCreateRedirectLoop("/event", "/event/day")).toBe(false);
     // ...until /event/day itself redirects back to /event.
-    await db.orm.public.Album.where({ id: dayId }).update({
+    await db.orm.public.Album.where({ id: dayId }).updateFirst({
       redirectUrl: "/event",
     });
     expect(await wouldCreateRedirectLoop("/event", "/event/day")).toBe(true);
-    await db.orm.public.Album.where({ id: dayId }).update({ redirectUrl: "" });
+    await db.orm.public.Album.where({ id: dayId }).updateFirst({
+      redirectUrl: "",
+    });
   });
 
   it("sorts by filename number numerically and restores capture-time order", async () => {

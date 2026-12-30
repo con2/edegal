@@ -81,7 +81,7 @@ async function main() {
   const root = await ensureRoot();
   const photographer = await ensurePhotographer();
   const terms = await ensureTerms();
-  await db.orm.public.Photographer.where({ id: photographer.id }).update({
+  await db.orm.public.Photographer.where({ id: photographer.id }).updateFirst({
     defaultTermsId: terms.id,
   });
   // Whoever has signed in first owns the seeded albums, so owner-only views can be tried locally.
@@ -97,9 +97,9 @@ async function main() {
       parentId: previous.id,
     }).all();
     for (const child of children) {
-      await db.orm.public.Album.where({ id: child.id }).delete();
+      await db.orm.public.Album.where({ id: child.id }).deleteFirst();
     }
-    await db.orm.public.Album.where({ id: previous.id }).delete();
+    await db.orm.public.Album.where({ id: previous.id }).deleteFirst();
   }
 
   const event = await db.orm.public.Album.create({
@@ -176,7 +176,7 @@ async function main() {
       (await db.orm.public.Photo.where({ albumId: album.id }).first())?.id ??
       null;
     if (thumbnailPhotoId) {
-      await db.orm.public.Album.where({ id: album.id }).update({
+      await db.orm.public.Album.where({ id: album.id }).updateFirst({
         thumbnailPhotoId,
       });
       if (sub.visibility === "public" && !landscapeThumbnail)
@@ -184,7 +184,7 @@ async function main() {
     }
   }
   if (landscapeThumbnail) {
-    await db.orm.public.Album.where({ id: event.id }).update({
+    await db.orm.public.Album.where({ id: event.id }).updateFirst({
       thumbnailPhotoId: landscapeThumbnail,
     });
   }

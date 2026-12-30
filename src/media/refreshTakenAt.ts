@@ -117,7 +117,7 @@ export async function refreshTakenAt(options: RefreshTakenAtOptions): Promise<Re
     tally.changed++;
     log(`${row.path}: ${current} -> ${takenAt}`);
     touchedAlbums.add(row.album_id);
-    if (apply) await db.orm.public.Photo.where({ id: row.id }).update({ takenAt });
+    if (apply) await db.orm.public.Photo.where({ id: row.id }).updateFirst({ takenAt });
   };
 
   let afterId: string | null = null;

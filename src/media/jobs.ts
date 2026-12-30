@@ -72,7 +72,7 @@ async function replaceScaledMedia(
   for (const m of produced) {
     const row = existing.get(variantKey(m));
     if (row) {
-      await db.orm.public.Media.where({ id: row.id }).update({
+      await db.orm.public.Media.where({ id: row.id }).updateFirst({
         width: m.width,
         height: m.height,
         storageKey: m.storageKey,
@@ -85,7 +85,7 @@ async function replaceScaledMedia(
   }
   const producedKeys = new Set(produced.map(variantKey));
   for (const [key, row] of existing) {
-    if (!producedKeys.has(key)) await db.orm.public.Media.where({ id: row.id }).delete();
+    if (!producedKeys.has(key)) await db.orm.public.Media.where({ id: row.id }).deleteFirst();
   }
 }
 
@@ -119,10 +119,10 @@ export async function processMediaJob(job: ClaimedJob): Promise<void> {
       album.thumbnailPhotoId === null ||
       (album.thumbnailIsAuto && !isLandscape(currentThumbnailOriginal) && isLandscape(original));
     if (shouldTakeOver && album.thumbnailPhotoId !== photo.id) {
-      await db.orm.public.Album.where({ id: album.id }).update({ thumbnailPhotoId: photo.id, thumbnailIsAuto: true });
+      await db.orm.public.Album.where({ id: album.id }).updateFirst({ thumbnailPhotoId: photo.id, thumbnailIsAuto: true });
     }
 
-    await db.orm.public.MediaJob.where({ id: job.id }).update({
+    await db.orm.public.MediaJob.where({ id: job.id }).updateFirst({
       status: "done",
       finishedAt: new Date().toISOString(),
       error: "",
@@ -133,7 +133,7 @@ export async function processMediaJob(job: ClaimedJob): Promise<void> {
     const message = error instanceof Error ? error.message : String(error);
     const current = await db.orm.public.MediaJob.where({ id: job.id }).first();
     const retry = (current?.attempts ?? maxAttempts) < maxAttempts;
-    await db.orm.public.MediaJob.where({ id: job.id }).update({
+    await db.orm.public.MediaJob.where({ id: job.id }).updateFirst({
       status: retry ? "pending" : "failed",
       finishedAt: retry ? null : new Date().toISOString(),
       error: message,

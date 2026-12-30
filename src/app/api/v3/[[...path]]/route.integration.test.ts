@@ -73,7 +73,7 @@ beforeAll(async () => {
       storageKey: "previews/event/sub/photo.jpeg",
     },
   ]);
-  await db.orm.public.Album.where({ id: sub.id }).update({
+  await db.orm.public.Album.where({ id: sub.id }).updateFirst({
     thumbnailPhotoId: photo.id,
   });
   await db.orm.public.Redirect.create({

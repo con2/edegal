@@ -40,18 +40,20 @@ export async function updatePhotographer(locale: string, formData: FormData) {
   }
   const photographer = existing ?? (await ensurePhotographer(viewer));
   await db.transaction(async (tx) => {
-    await tx.orm.public.Photographer.where({ id: photographer.id }).update({
-      displayName: form.displayName,
-      slug: form.slug,
-      visibility: form.visibility,
-      email: form.email,
-      introduction: form.introduction,
-      defaultTermsId: await usableTermsId(
-        viewer,
-        form.defaultTermsId,
-        photographer.defaultTermsId,
-      ),
-    });
+    await tx.orm.public.Photographer.where({ id: photographer.id }).updateFirst(
+      {
+        displayName: form.displayName,
+        slug: form.slug,
+        visibility: form.visibility,
+        email: form.email,
+        introduction: form.introduction,
+        defaultTermsId: await usableTermsId(
+          viewer,
+          form.defaultTermsId,
+          photographer.defaultTermsId,
+        ),
+      },
+    );
     await tx.orm.public.PhotographerLink.where({
       photographerId: photographer.id,
     }).deleteAndCount();
@@ -71,9 +73,11 @@ export async function updatePhotographer(locale: string, formData: FormData) {
 
 export async function clearProfilePhoto(locale: string) {
   const viewer = await requirePhotographer();
-  await db.orm.public.Photographer.where({ userId: viewer.userId }).update({
-    coverPhotoId: null,
-  });
+  await db.orm.public.Photographer.where({ userId: viewer.userId }).updateFirst(
+    {
+      coverPhotoId: null,
+    },
+  );
   revalidatePath(`/${locale}/photographers`);
   return done(locale, "photoCleared");
 }
@@ -101,7 +105,7 @@ export async function updateTerms(
   const viewer = await requirePhotographer();
   await ownTerms(viewer, termsId);
   const form = TermsFormSchema.parse(normalizeFormData(formData));
-  await db.orm.public.Terms.where({ id: termsId }).update(form);
+  await db.orm.public.Terms.where({ id: termsId }).updateFirst(form);
   return done(locale, "termsSaved");
 }
 
@@ -122,6 +126,6 @@ export async function deleteTerms(locale: string, termsId: string) {
     revalidatePath(`/${locale}/profile`);
     return void redirect(`/profile?error=termsInUse`);
   }
-  await db.orm.public.Terms.where({ id: termsId }).delete();
+  await db.orm.public.Terms.where({ id: termsId }).deleteFirst();
   return done(locale, "termsDeleted");
 }

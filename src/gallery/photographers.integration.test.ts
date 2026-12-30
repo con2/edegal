@@ -45,7 +45,7 @@ async function insertFixtures() {
     height: 240,
     storageKey: "thumbnails/con-2026/shared/img-1.jpeg",
   });
-  await db.orm.public.Album.where({ id: album.id }).update({
+  await db.orm.public.Album.where({ id: album.id }).updateFirst({
     thumbnailPhotoId: photo.id,
   });
   const photographer = await db.orm.public.Photographer.create({
@@ -63,7 +63,7 @@ async function insertFixtures() {
     photographerId: photographer.id,
     isCopyright: true,
   });
-  await db.orm.public.Photographer.where({ id: photographer.id }).update({
+  await db.orm.public.Photographer.where({ id: photographer.id }).updateFirst({
     coverPhotoId: photo.id,
   });
 
@@ -143,7 +143,7 @@ describe("loadPhotographerPageBySlug", () => {
     const album = await db.orm.public.Album.where({
       path: "/con-2026/shared",
     }).first();
-    await db.orm.public.Album.where({ id: album!.id }).update({
+    await db.orm.public.Album.where({ id: album!.id }).updateFirst({
       visibility: "private",
     });
     try {
@@ -153,7 +153,7 @@ describe("loadPhotographerPageBySlug", () => {
       );
       expect(tile?.thumbnail).toBeNull();
     } finally {
-      await db.orm.public.Album.where({ id: album!.id }).update({
+      await db.orm.public.Album.where({ id: album!.id }).updateFirst({
         visibility: "public",
       });
     }
@@ -165,7 +165,7 @@ describe("loadPhotographerPageBySlug", () => {
     const parent = await db.orm.public.Album.where({
       path: "/con-2026",
     }).first();
-    await db.orm.public.Album.where({ id: parent!.id }).update({
+    await db.orm.public.Album.where({ id: parent!.id }).updateFirst({
       visibility: "hidden",
     });
     try {
@@ -177,7 +177,7 @@ describe("loadPhotographerPageBySlug", () => {
       );
       expect(tile?.thumbnail?.fallback.src).toContain("img-1.jpeg");
     } finally {
-      await db.orm.public.Album.where({ id: parent!.id }).update({
+      await db.orm.public.Album.where({ id: parent!.id }).updateFirst({
         visibility: "public",
       });
     }

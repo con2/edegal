@@ -22,7 +22,7 @@ export async function upsertRedirect(
   await db.orm.public.Redirect.upsert({
     create: { fromPath, toPath },
     update: { toPath },
-    conflictOn: { fromPath },
+    conflictOn: ["fromPath"],
   });
 }
 

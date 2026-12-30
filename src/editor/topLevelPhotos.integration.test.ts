@@ -58,7 +58,7 @@ beforeAll(async () => {
   });
   const first = await addPhoto(credited.id, "/larp", "img-1");
   await addPhoto(credited.id, "/larp", "img-2");
-  await db.orm.public.Album.where({ id: credited.id }).update({
+  await db.orm.public.Album.where({ id: credited.id }).updateFirst({
     thumbnailPhotoId: first.id,
     thumbnailIsAuto: false,
   });

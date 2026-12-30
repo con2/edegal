@@ -42,7 +42,7 @@ export async function linkPhotographerToUser(
     if (owner && owner.id !== photographerId)
       throw new UserAlreadyLinkedError();
   }
-  await db.orm.public.Photographer.where({ id: photographerId }).update({
+  await db.orm.public.Photographer.where({ id: photographerId }).updateFirst({
     userId,
   });
 }
@@ -116,12 +116,14 @@ export async function mergePhotographers(
       await tx.orm.public.AlbumCredit.where({
         albumId: credit.albumId,
         photographerId: loserId,
-      }).delete();
+      }).deleteFirst();
       if (existing) {
         await tx.orm.public.AlbumCredit.where({
           albumId: credit.albumId,
           photographerId: winnerId,
-        }).update({ isCopyright: existing.isCopyright || credit.isCopyright });
+        }).updateFirst({
+          isCopyright: existing.isCopyright || credit.isCopyright,
+        });
       } else {
         await tx.orm.public.AlbumCredit.create({
           albumId: credit.albumId,
@@ -156,12 +158,12 @@ export async function mergePhotographers(
     // both rows to the same value, even across two statements in one transaction, would violate
     // the constraint immediately rather than at commit.
     if (loser.userId && loser.userId !== winner.userId) {
-      await tx.orm.public.Photographer.where({ id: loserId }).update({
+      await tx.orm.public.Photographer.where({ id: loserId }).updateFirst({
         userId: null,
       });
     }
 
-    await tx.orm.public.Photographer.where({ id: winnerId }).update({
+    await tx.orm.public.Photographer.where({ id: winnerId }).updateFirst({
       email: winner.email || loser.email,
       introduction: winner.introduction || loser.introduction,
       defaultTermsId: winner.defaultTermsId ?? loser.defaultTermsId,
@@ -177,7 +179,7 @@ export async function mergePhotographers(
 
     // Cascades the loser's remaining PhotographerLink rows (duplicates skipped above); its
     // AlbumCredit rows are already gone, which the Restrict foreign key would otherwise refuse.
-    await tx.orm.public.Photographer.where({ id: loserId }).delete();
+    await tx.orm.public.Photographer.where({ id: loserId }).deleteFirst();
   });
 
   for (const albumId of affectedAlbumIds) await touchAlbum(albumId);

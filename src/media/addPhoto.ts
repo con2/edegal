@@ -129,7 +129,7 @@ async function addInspected(
     const keyBase = existing.mediaKeyBase || existing.path;
     const original = await storeOriginal(keyBase, data, info);
     await db.transaction(async (tx) => {
-      await tx.orm.public.Photo.where({ id: existing.id }).update({
+      await tx.orm.public.Photo.where({ id: existing.id }).updateFirst({
         title,
         takenAt,
         createdById,

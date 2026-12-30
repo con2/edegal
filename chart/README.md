@@ -45,7 +45,7 @@ unambiguous regardless of that future change.
 **Never run `prisma db update` or `db init` against these databases.** They share the schema
 with the legacy Django tables, and `db update` plans `DROP TABLE` for every table the contract
 does not know about. The migration init container runs `src/bin/deploy-migrate.sh`:
-`migration check`, then `db migrate`.
+`migration check`, `db migrate`, then `db sign`.
 
 Prisma keeps its own records in the schema `prisma`: `signatures` (which contract the database
 was last brought to), `ledger` and `contract`. `db migrate` decides what to apply from the

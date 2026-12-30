@@ -178,7 +178,7 @@ async function insertFixtures() {
     height: 4000,
     storageKey: "pictures/event/pic-3.jpeg",
   });
-  await db.orm.public.Album.where({ id: event.id }).update({
+  await db.orm.public.Album.where({ id: event.id }).updateFirst({
     thumbnailPhotoId: pic1.id,
   });
 
@@ -221,7 +221,7 @@ async function insertFixtures() {
       storageKey: "previews/shared/img-1.jpeg",
     },
   ]);
-  await db.orm.public.Album.where({ id: shared.id }).update({
+  await db.orm.public.Album.where({ id: shared.id }).updateFirst({
     thumbnailPhotoId: img1.id,
   });
 }

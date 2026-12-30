@@ -250,7 +250,7 @@ describe("photo upload and processing", () => {
     // The album moves away (a rename also changes its own slug, as the edit form always does,
     // to free up the (parentId, slug) pair for the reused path below); its photo's path changes,
     // but its files stay at their original keys.
-    await db.orm.public.Album.where({ id: orig.id }).update({ slug: "moved" });
+    await db.orm.public.Album.where({ id: orig.id }).updateFirst({ slug: "moved" });
     await moveAlbumPath(orig.id, "/orig", "/moved");
 
     // A new album is created at the freed-up path, with a same-named photo. Clearing the

@@ -261,7 +261,7 @@ export async function updateAlbum(
       withMessage(album.path, "error", "redirectLoop") + "&edit=1",
     );
 
-  await db.orm.public.Album.where({ id: album.id }).update({
+  await db.orm.public.Album.where({ id: album.id }).updateFirst({
     slug,
     title: form.title,
     body: form.body,
@@ -288,7 +288,7 @@ export async function updateAlbum(
   if (album.visibility !== form.visibility || newParent)
     await touchSubtree(path);
   if (newParent) {
-    await db.orm.public.Album.where({ id: album.id }).update({
+    await db.orm.public.Album.where({ id: album.id }).updateFirst({
       parentId: newParent.id,
     });
     await touchAlbum(newParent.id);
@@ -356,10 +356,10 @@ export async function deletePhoto(locale: string, photoId: string) {
   if (!canManagePhoto(viewer, { ownerId: photo.album.ownerId }))
     throw new Error("not allowed to delete this photo");
   const storageKeys = await photoStorageKeys(photo.id);
-  await db.orm.public.Photo.where({ id: photo.id }).delete();
+  await db.orm.public.Photo.where({ id: photo.id }).deleteFirst();
   await deleteStorageKeys(storageKeys);
   if (photo.album.thumbnailPhotoId === photo.id) {
-    await db.orm.public.Album.where({ id: photo.albumId }).update({
+    await db.orm.public.Album.where({ id: photo.albumId }).updateFirst({
       thumbnailPhotoId: await pickAutoThumbnail(photo.albumId),
       thumbnailIsAuto: true,
     });
@@ -396,7 +396,7 @@ export async function setAlbumThumbnail(
     })
   )
     throw new Error("not allowed to show this photo");
-  await db.orm.public.Album.where({ id: target.id }).update({
+  await db.orm.public.Album.where({ id: target.id }).updateFirst({
     thumbnailPhotoId: photo.id,
     thumbnailIsAuto: false,
   });
@@ -451,7 +451,7 @@ export async function setProfilePhoto(locale: string, photoId: string) {
   )
     throw new Error("photo not found");
   const photographer = await ensurePhotographer(viewer);
-  await db.orm.public.Photographer.where({ id: photographer.id }).update({
+  await db.orm.public.Photographer.where({ id: photographer.id }).updateFirst({
     coverPhotoId: photo.id,
   });
   revalidatePath(`/${locale}/photographers`);
@@ -529,7 +529,7 @@ export async function updateSeries(
   }
   await db.transaction(async (tx) => {
     if (slug !== series.slug) await recordMove(tx, series.path, path);
-    await tx.orm.public.Series.where({ id: series.id }).update({
+    await tx.orm.public.Series.where({ id: series.id }).updateFirst({
       slug,
       path,
       title: form.title,
@@ -561,7 +561,7 @@ export async function deleteSeries(
       withMessage(series.path, "error", "confirmMismatch") + "&delete=1",
     );
   await touchSeries(series.id);
-  await db.orm.public.Series.where({ id: series.id }).delete();
+  await db.orm.public.Series.where({ id: series.id }).deleteFirst();
   invalidateAlbum(`series:${series.slug}`);
   revalidatePath(`/${locale}/`);
   return void redirect(withMessage("/", "success", "seriesDeleted"));
@@ -580,7 +580,7 @@ export async function updatePhotographersIntro(
     .select("id")
     .first();
   if (!album) throw new Error("photographers album not found");
-  await db.orm.public.Album.where({ id: album.id }).update({ body });
+  await db.orm.public.Album.where({ id: album.id }).updateFirst({ body });
   await touchAlbum(album.id);
   revalidatePath(`/${locale}/photographers`);
   return void redirect(withMessage("/photographers", "success", "introSaved"));

@@ -100,13 +100,13 @@ export async function moveTopLevelPhotosToPhotographerAlbums(
       await tx.orm.public.AlbumCredit.where({
         albumId: album.id,
       }).updateAndCount({ albumId: child.id });
-      await tx.orm.public.Album.where({ id: album.id }).update({
+      await tx.orm.public.Album.where({ id: album.id }).updateFirst({
         termsId: null,
       });
       for (const photo of album.photos) {
         const target = childPath(path, photo.slug);
         await recordMove(tx, photo.path, target);
-        await tx.orm.public.Photo.where({ id: photo.id }).update({
+        await tx.orm.public.Photo.where({ id: photo.id }).updateFirst({
           albumId: child.id,
           path: target,
           // Derivatives are stored under the path the photo had when its original was written;
@@ -115,7 +115,7 @@ export async function moveTopLevelPhotosToPhotographerAlbums(
         });
       }
       if (album.photos.some((p) => p.id === album.thumbnailPhotoId))
-        await tx.orm.public.Album.where({ id: child.id }).update({
+        await tx.orm.public.Album.where({ id: child.id }).updateFirst({
           thumbnailPhotoId: album.thumbnailPhotoId,
           thumbnailIsAuto: album.thumbnailIsAuto,
         });
@@ -123,7 +123,7 @@ export async function moveTopLevelPhotosToPhotographerAlbums(
     });
     // Outside the transaction: the picker reads through the pool and would not see the moved rows.
     if (!album.photos.some((p) => p.id === album.thumbnailPhotoId))
-      await db.orm.public.Album.where({ id: childId }).update({
+      await db.orm.public.Album.where({ id: childId }).updateFirst({
         thumbnailPhotoId: await pickAutoThumbnail(childId),
       });
     await touchAlbum(album.id, root.id);

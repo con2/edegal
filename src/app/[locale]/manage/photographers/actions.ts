@@ -60,19 +60,21 @@ export async function updatePhotographerAsAdmin(
     return void redirect(`${editHref}?error=userTaken`);
 
   await db.transaction(async (tx) => {
-    await tx.orm.public.Photographer.where({ id: photographer.id }).update({
-      displayName: form.displayName,
-      slug: form.slug,
-      visibility: form.visibility,
-      email: form.email,
-      introduction: form.introduction,
-      defaultTermsId: await usableTermsId(
-        viewer,
-        form.defaultTermsId,
-        photographer.defaultTermsId,
-      ),
-      userId: form.userId || null,
-    });
+    await tx.orm.public.Photographer.where({ id: photographer.id }).updateFirst(
+      {
+        displayName: form.displayName,
+        slug: form.slug,
+        visibility: form.visibility,
+        email: form.email,
+        introduction: form.introduction,
+        defaultTermsId: await usableTermsId(
+          viewer,
+          form.defaultTermsId,
+          photographer.defaultTermsId,
+        ),
+        userId: form.userId || null,
+      },
+    );
     await tx.orm.public.PhotographerLink.where({
       photographerId: photographer.id,
     }).deleteAndCount();

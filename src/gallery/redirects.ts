@@ -100,7 +100,7 @@ export async function recordMove(
       .all(),
   ]);
   for (const r of [...exact, ...below])
-    await tx.orm.public.Redirect.where({ fromPath: r.fromPath }).update({
+    await tx.orm.public.Redirect.where({ fromPath: r.fromPath }).updateFirst({
       toPath: newPath + r.toPath.slice(oldPath.length),
     });
   await tx.orm.public.Redirect.where({ fromPath: newPath }).deleteAndCount();

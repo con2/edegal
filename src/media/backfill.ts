@@ -144,7 +144,7 @@ export async function backfillMedia(options: BackfillOptions): Promise<BackfillT
       return;
     }
     if (row.role !== "original") {
-      if (apply) await db.orm.public.Media.where({ id: row.id }).update({ byteSize: stat.size });
+      if (apply) await db.orm.public.Media.where({ id: row.id }).updateFirst({ byteSize: stat.size });
       tally.sizesSet++;
       return;
     }
@@ -162,7 +162,7 @@ export async function backfillMedia(options: BackfillOptions): Promise<BackfillT
       log(`dimensions ${row.width}x${row.height} -> ${info.width}x${info.height}: ${row.storage_key}`);
     }
     if (apply) {
-      await db.orm.public.Media.where({ id: row.id }).update({
+      await db.orm.public.Media.where({ id: row.id }).updateFirst({
         width: info.width,
         height: info.height,
         byteSize: stat.size,

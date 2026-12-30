@@ -102,7 +102,7 @@ const config: NextAuthConfig = {
             email: kompassi.email ?? "",
             displayName: kompassi.name ?? "",
           },
-          conflictOn: { sub: kompassi.sub },
+          conflictOn: ["sub"],
         });
         token.userId = user.id;
       }

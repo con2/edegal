@@ -113,7 +113,7 @@ beforeAll(async () => {
       title: "P",
     });
     await jpegMedia(photo.id, `${album.path}/p`);
-    await db.orm.public.Album.where({ id: album.id }).update({
+    await db.orm.public.Album.where({ id: album.id }).updateFirst({
       thumbnailPhotoId: photo.id,
     });
     await db.orm.public.AlbumCredit.create({
@@ -184,7 +184,7 @@ describe("effective visibility", () => {
   });
 
   it("releases everything when the parent turns public and its subtree is touched", async () => {
-    await db.orm.public.Album.where({ path: "/embargo" }).update({
+    await db.orm.public.Album.where({ path: "/embargo" }).updateFirst({
       visibility: "public",
     });
     await touchSubtree("/embargo");

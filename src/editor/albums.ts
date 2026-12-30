@@ -117,7 +117,9 @@ export async function moveAlbumPath(
   if (oldPath === newPath) return;
   await db.transaction(async (tx) => {
     await recordMove(tx, oldPath, newPath);
-    await tx.orm.public.Album.where({ id: albumId }).update({ path: newPath });
+    await tx.orm.public.Album.where({ id: albumId }).updateFirst({
+      path: newPath,
+    });
     const descendants = await tx.orm.public.Album.where((a) =>
       a.path.like(`${oldPath}/%`),
     )
@@ -126,7 +128,7 @@ export async function moveAlbumPath(
     for (const album of descendants) {
       const target = newPath + album.path.slice(oldPath.length);
       await recordMove(tx, album.path, target);
-      await tx.orm.public.Album.where({ id: album.id }).update({
+      await tx.orm.public.Album.where({ id: album.id }).updateFirst({
         path: target,
       });
     }
@@ -138,7 +140,7 @@ export async function moveAlbumPath(
     for (const photo of photos) {
       const target = newPath + photo.path.slice(oldPath.length);
       await recordMove(tx, photo.path, target);
-      await tx.orm.public.Photo.where({ id: photo.id }).update({
+      await tx.orm.public.Photo.where({ id: photo.id }).updateFirst({
         path: target,
         // Derivatives are stored under the path the photo had when its original was written;
         // an empty base means "use `path`", which is about to change.
@@ -180,7 +182,7 @@ export async function deleteAlbumSubtree(
   // deleted file is a permanently broken photo.
   await db.transaction(async (tx) => {
     for (const album of subtree)
-      await tx.orm.public.Album.where({ id: album.id }).delete();
+      await tx.orm.public.Album.where({ id: album.id }).deleteFirst();
   });
   await deleteStorageKeys(photos.flatMap((p) => p.media));
   return { albums: subtree.length, photos: photos.length };
@@ -233,7 +235,7 @@ export async function sortPhotos(
   });
   await db.transaction(async (tx) => {
     for (const [index, photo] of sorted.entries()) {
-      await tx.orm.public.Photo.where({ id: photo.id }).update({
+      await tx.orm.public.Photo.where({ id: photo.id }).updateFirst({
         ordering: (index + 1) * 10,
       });
     }
